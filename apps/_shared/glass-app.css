@@ -314,3 +314,19 @@ h1,h2,h3,strong,b{color:inherit;}
 .app-barcode .pallet-copy.is-copied{background:linear-gradient(145deg,#34d399,#3aa0ff)}
 .app-barcode .pallet-head .pallet-flag{margin-left:0}
 .app-barcode .pallet-head .pallet-copy{margin-left:auto}
+
+/* =========================================================
+   BARCODE — TAMPILKAN ARSIP
+   ========================================================= */
+.app-barcode .viewing-banner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:11px 14px;
+  background:linear-gradient(90deg,rgba(58,160,255,.2),rgba(139,123,255,.12));
+  border:1px solid rgba(96,165,250,.45);border-radius:14px;color:var(--g-ink);font-size:13px;line-height:1.5;
+}
+.app-barcode .viewing-banner #viewingText{flex:1;min-width:200px}
+.app-barcode .viewing-banner b{color:#fff}
+.app-barcode .session-item.is-viewing{border-color:rgba(96,165,250,.6) !important;background:rgba(58,160,255,.12) !important;border-radius:12px}
+.app-barcode .viewing-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(58,160,255,.3);color:#cfe6ff;margin-left:6px;white-space:nowrap}
+.app-barcode .btn:disabled{opacity:.55;cursor:default}
+.app-barcode .field-need{border-color:#fb923c !important;box-shadow:0 0 0 4px rgba(251,146,60,.35) !important;animation:needShake .4s}
+@keyframes needShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
