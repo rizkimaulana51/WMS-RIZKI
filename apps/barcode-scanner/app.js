@@ -12,6 +12,7 @@
     history: [],            // archived sessions: { id, owner, startTime, endTime, scans:[...] }
     pallet: 1,              // nomor palet yang sedang aktif
     collapsed: new Set(),   // palet yang dilipat di tabel hasil (tidak disimpan)
+    viewing: null,          // { id } arsip yang sedang ditampilkan di Hasil Scan
   };
 
   const STORAGE_KEYS = {
@@ -20,6 +21,7 @@
     scans: 'bsm_scans_v1',
     history: 'bsm_history_v1',
     pallet: 'bsm_pallet_v1',
+    viewing: 'bsm_viewing_v1',
   };
 
   /* ============================================================
@@ -76,6 +78,9 @@
   const tableFilter  = document.getElementById('tableFilter');
   const exportBtn    = document.getElementById('exportBtn');
 
+  const viewingBanner = document.getElementById('viewingBanner');
+  const viewingText = document.getElementById('viewingText');
+  const closeViewingBtn = document.getElementById('closeViewingBtn');
   const palletNo = document.getElementById('palletNo');
   const palletCount = document.getElementById('palletCount');
   const closePalletBtn = document.getElementById('closePalletBtn');
@@ -130,6 +135,13 @@
     }
   }
 
+  function persistViewing() {
+    try {
+      if (state.viewing) localStorage.setItem(STORAGE_KEYS.viewing, state.viewing.id);
+      else localStorage.removeItem(STORAGE_KEYS.viewing);
+    } catch (e) { /* abaikan */ }
+  }
+
   function persistPallet() {
     try { localStorage.setItem(STORAGE_KEYS.pallet, String(state.pallet)); } catch (e) { /* abaikan */ }
   }
@@ -164,6 +176,11 @@
         renderAll();
       }
     } catch (e) { console.warn('Gagal memuat sesi scan tersimpan', e); }
+
+    try {
+      const vid = localStorage.getItem(STORAGE_KEYS.viewing);
+      state.viewing = vid ? { id: vid } : null;
+    } catch (e) { state.viewing = null; }
 
     try {
       const rawPallet = parseInt(localStorage.getItem(STORAGE_KEYS.pallet), 10);
@@ -399,38 +416,117 @@
     state.scans = [];
     state.seenBarcodes = new Map();
     state.pallet = 1; state.collapsed = new Set();
-    persistScans(); persistPallet();
+    state.viewing = null;
+    persistScans(); persistPallet(); persistViewing();
     renderAll();
     showToast('Sesi dikosongkan');
   });
+
+  // ---------- simpan sesi yang sedang tampil ke arsip ----------
+  // Jika sedang menampilkan arsip -> arsip itu diperbarui (tidak dibuat dobel).
+  // Jika sesi baru yang berjalan -> dibuat arsip baru; requireOwner=true menolak bila nama kosong.
+  function commitCurrentSession({ requireOwner = false } = {}) {
+    if (!state.scans.length) return { ok: true, empty: true };
+    const typed = sessionOwner.value.trim();
+    const existing = state.viewing ? state.history.find(h => h.id === state.viewing.id) : null;
+
+    if (!existing && requireOwner && !typed) {
+      sessionOwner.focus();
+      sessionOwner.classList.add('field-need');
+      setTimeout(() => sessionOwner.classList.remove('field-need'), 2400);
+      showToast('Isi dulu "Sesi / Pemilik scan" supaya sesi yang berjalan tersimpan otomatis ke arsip', 3600);
+      return { ok: false };
+    }
+
+    const times = state.scans.map(x => new Date(x.time).getTime());
+    const startTime = new Date(Math.min(...times)).toISOString();
+    const endTime = new Date(Math.max(...times)).toISOString();
+    const copy = state.scans.map(x => ({ ...x }));
+
+    if (existing) {
+      existing.owner = typed || existing.owner;
+      existing.startTime = startTime;
+      existing.endTime = endTime;
+      existing.scans = copy;
+      persistHistory();
+      return { ok: true, updated: true, owner: existing.owner };
+    }
+    const owner = typed || 'Tanpa nama';
+    state.history.push({
+      id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      owner, startTime, endTime, scans: copy,
+    });
+    persistHistory();
+    return { ok: true, updated: false, owner };
+  }
+
+  function clearWorkingSession() {
+    state.scans = [];
+    state.seenBarcodes = new Map();
+    state.pallet = 1;
+    state.collapsed = new Set();
+    state.viewing = null;
+    persistScans(); persistPallet(); persistViewing();
+  }
 
   archiveSessionBtn.addEventListener('click', () => {
     if (state.scans.length === 0) {
       showToast('Belum ada scan di sesi ini');
       return;
     }
-    const owner = sessionOwner.value.trim() || 'Tanpa nama';
-    const times = state.scans.map(s => new Date(s.time).getTime());
-    const session = {
-      id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      owner,
-      startTime: new Date(Math.min(...times)).toISOString(),
-      endTime: new Date(Math.max(...times)).toISOString(),
-      scans: state.scans.map(s => ({ ...s })),
-    };
-    state.history.push(session);
-    persistHistory();
-
-    state.scans = [];
-    state.seenBarcodes = new Map();
-    state.pallet = 1; state.collapsed = new Set();
-    persistScans(); persistPallet();
-
+    const res = commitCurrentSession();
+    clearWorkingSession();
     renderAll();
-    showToast(`Sesi diarsipkan ke riwayat "${owner}"`);
+    showToast(res.updated ? `Arsip "${res.owner}" diperbarui` : `Sesi diarsipkan ke riwayat "${res.owner}"`);
   });
 
-  /* ---- batch input (multi-barcode at once) ---- */
+  // ---------- Tampilkan arsip kembali di Hasil Scan ----------
+  function showArchivedSession(id) {
+    const sess = state.history.find(h => h.id === id);
+    if (!sess) return;
+    if (state.viewing && state.viewing.id === id) {
+      showToast('Arsip ini sudah ditampilkan di Hasil Scan');
+      document.querySelector('.table-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    // sesi yang sedang berjalan / sedang ditampilkan disimpan dulu otomatis
+    const hadRunning = state.scans.length > 0 && !(state.viewing && state.history.some(h => h.id === state.viewing.id));
+    const saved = commitCurrentSession({ requireOwner: true });
+    if (!saved.ok) return;
+
+    state.scans = sess.scans.map(x => ({ ...x }));
+    state.seenBarcodes = new Map();
+    for (const x of state.scans) state.seenBarcodes.set(x.barcode, (state.seenBarcodes.get(x.barcode) || 0) + 1);
+    state.pallet = state.scans.reduce((m, x) => Math.max(m, x.pallet || 1), 1);
+    state.collapsed = new Set();
+    state.viewing = { id: sess.id };
+    sessionOwner.value = sess.owner;
+    persistScans(); persistPallet(); persistViewing();
+    renderAll();
+
+    showToast(hadRunning && saved.owner
+      ? `Sesi berjalan disimpan ke arsip "${saved.owner}". Menampilkan arsip "${sess.owner}"`
+      : `Menampilkan arsip "${sess.owner}" (${sess.scans.length} scan)`, 3400);
+    document.querySelector('.table-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  closeViewingBtn.addEventListener('click', () => {
+    if (state.scans.length) commitCurrentSession();
+    clearWorkingSession();
+    renderAll();
+    showToast('Arsip ditutup, perubahan sudah tersimpan');
+  });
+
+  function renderViewingBanner() {
+    const sess = state.viewing ? state.history.find(h => h.id === state.viewing.id) : null;
+    if (state.viewing && !sess) { state.viewing = null; persistViewing(); }
+    viewingBanner.hidden = !sess;
+    if (!sess) return;
+    const d = new Date(sess.startTime).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    viewingText.innerHTML = `Menampilkan arsip <b>${escapeHtml(sess.owner)}</b> · ${d} · ${sess.scans.length} scan awal. Perubahan tersimpan ke arsip saat Anda menutup, pindah arsip, atau klik Arsipkan.`;
+  }
+
   toggleBatchBtn.addEventListener('click', () => {
     const willShow = batchPanel.hidden;
     batchPanel.hidden = !willShow;
@@ -524,6 +620,7 @@
      RENDER
   ============================================================ */
   function renderAll(opts = {}) {
+    renderViewingBanner();
     renderPalletBar();
     renderStats();
     renderWarnings();
@@ -590,6 +687,9 @@
 
     const groupOwners = Array.from(groups.keys()).sort((a, b) => a.localeCompare(b, 'id'));
 
+    // grup pemilik yang sedang terbuka tetap terbuka setelah render ulang (mis. tiap ada scan)
+    const openOwners = new Set(Array.from(historyGroups.querySelectorAll('.owner-group.is-open')).map(el => el.getAttribute('data-owner')));
+
     historyGroups.innerHTML = groupOwners.map(owner => {
       const sessions = groups.get(owner).slice().sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
       const allScans = sessions.flatMap(s => s.scans);
@@ -599,19 +699,21 @@
         const start = new Date(sess.startTime);
         const end = new Date(sess.endTime);
         const dateLabel = start.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-        return `<div class="session-item" data-session-id="${sess.id}">
+        const isViewing = state.viewing && state.viewing.id === sess.id;
+        return `<div class="session-item${isViewing ? ' is-viewing' : ''}" data-session-id="${sess.id}">
           <div class="session-item-info">
-            <strong>${dateLabel} · ${fmtTime(start)}–${fmtTime(end)}</strong>
+            <strong>${dateLabel} · ${fmtTime(start)}–${fmtTime(end)}${isViewing ? ' <span class="viewing-tag">Sedang ditampilkan</span>' : ''}</strong>
             <span>${sc.total} scan · ${sc.ok} valid · ${sc.dup} duplikat · ${sc.missing} tidak ditemukan</span>
           </div>
           <div class="session-item-actions">
+            <button class="btn btn--primary btn--sm" data-show-session="${sess.id}" type="button"${isViewing ? ' disabled' : ''}>${isViewing ? 'Ditampilkan' : 'Tampilkan'}</button>
             <button class="btn btn--ghost btn--sm" data-download-session="${sess.id}" type="button">Unduh</button>
             <button class="row-remove" title="Hapus sesi ini" data-delete-session="${sess.id}">✕</button>
           </div>
         </div>`;
       }).join('');
 
-      return `<div class="owner-group" data-owner="${escapeHtml(owner)}">
+      return `<div class="owner-group${openOwners.has(owner) ? ' is-open' : ''}" data-owner="${escapeHtml(owner)}">
         <div class="owner-group-head" data-toggle-owner>
           <span class="owner-name"><span class="chevron">▸</span>${escapeHtml(owner)}</span>
           <div class="owner-stats">
@@ -637,6 +739,11 @@
       toggle.closest('.owner-group').classList.toggle('is-open');
       return;
     }
+    const showSess = e.target.closest('[data-show-session]');
+    if (showSess) {
+      showArchivedSession(showSess.getAttribute('data-show-session'));
+      return;
+    }
     const dlSession = e.target.closest('[data-download-session]');
     if (dlSession) {
       downloadSession(dlSession.getAttribute('data-download-session'));
@@ -648,7 +755,7 @@
       if (confirm('Hapus sesi ini dari riwayat?')) {
         state.history = state.history.filter(s => s.id !== id);
         persistHistory();
-        renderHistory();
+        renderAll();
       }
       return;
     }
