@@ -18,7 +18,7 @@
     --amber:#e8a33d;
     --amber-dim:#c98a2c;
     --alert:#c1443c;
-    --line:rgba(28,27,24,0.18);
+    --line:rgba(241,239,255,0.18);
     --hair:rgba(244,239,226,0.14);
   }
   *{box-sizing:border-box;}
@@ -184,11 +184,11 @@
     justify-content:center;
     min-height:380px;
     text-align:center;
-    color:rgba(28,27,24,0.45);
+    color:rgba(241,239,255,0.45);
     padding:34px;
   }
   .empty-state svg{margin-bottom:14px;opacity:0.5;}
-  .empty-state .t1{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:rgba(28,27,24,0.55);}
+  .empty-state .t1{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:rgba(241,239,255,0.55);}
   .empty-state .t2{font-size:13.5px;margin-top:6px;max-width:280px;}
 
   .report-head{
@@ -216,7 +216,7 @@
   .report-head .datestr{
     font-family:'JetBrains Mono', monospace;
     font-size:13px;
-    color:rgba(28,27,24,0.6);
+    color:rgba(241,239,255,0.6);
   }
 
   .row-total{
@@ -248,7 +248,7 @@
     font-size:14px;
     letter-spacing:0.1em;
     text-transform:uppercase;
-    color:rgba(28,27,24,0.5);
+    color:rgba(241,239,255,0.5);
     margin-bottom:8px;
     display:flex;
     align-items:center;
@@ -272,7 +272,7 @@
   .line-item .v{font-family:'JetBrains Mono', monospace;font-weight:600;}
   .line-item.wh .v{color:var(--steel);}
   .line-item.staging .v{color:var(--amber-dim);}
-  .line-item .k::before{content:"— ";color:rgba(28,27,24,0.35);}
+  .line-item .k::before{content:"— ";color:rgba(241,239,255,0.35);}
 
   .owner-list{
     margin-top:4px;
@@ -285,9 +285,9 @@
     padding:5px 0 5px 10px;
     font-size:13.5px;
   }
-  .owner-item .k{color:rgba(28,27,24,0.75);}
+  .owner-item .k{color:rgba(241,239,255,0.75);}
   .owner-item .v{font-family:'JetBrains Mono', monospace;font-weight:600;color:var(--ink);}
-  .owner-item.more{color:rgba(28,27,24,0.4);font-style:italic;font-size:12.5px;padding-left:10px;}
+  .owner-item.more{color:rgba(241,239,255,0.4);font-style:italic;font-size:12.5px;padding-left:10px;}
 
   .note-box{
     margin-top:12px;
@@ -308,7 +308,7 @@
   .note-body{
     font-size:13px;
     line-height:1.5;
-    color:rgba(28,27,24,0.8);
+    color:rgba(241,239,255,0.8);
     margin-bottom:6px;
   }
   .note-owner-list{
@@ -332,7 +332,7 @@
     font-family:'JetBrains Mono', monospace;
     font-weight:500;
     font-size:11.5px;
-    color:rgba(28,27,24,0.5);
+    color:rgba(241,239,255,0.5);
     text-transform:none;
     letter-spacing:0;
   }
@@ -344,9 +344,9 @@
     font-family:'JetBrains Mono', monospace;
     font-size:11.5px;
     padding:3px 0;
-    color:rgba(28,27,24,0.75);
+    color:rgba(241,239,255,0.75);
   }
-  .note-item-serial{color:rgba(28,27,24,0.55);}
+  .note-item-serial{color:rgba(241,239,255,0.55);}
   .note-item-motif{font-weight:600;color:var(--ink);}
   .note-item-qty{text-align:right;color:var(--alert);font-weight:600;}
 
@@ -361,7 +361,7 @@
     font-family:'JetBrains Mono', monospace;
     font-size:10px;
     letter-spacing:0.3em;
-    color:rgba(28,27,24,0.4);
+    color:rgba(241,239,255,0.4);
     margin-top:6px;
     text-transform:uppercase;
   }
@@ -401,7 +401,7 @@
   }
   .manual-copy-hint{
     font-size:12.5px;
-    color:rgba(28,27,24,0.65);
+    color:rgba(241,239,255,0.65);
     margin-bottom:8px;
     line-height:1.5;
   }
@@ -520,13 +520,6 @@ function idNumber(n){
   return Number(n || 0).toLocaleString('id-ID');
 }
 
-function isMajunLocation(loc){
-  const full = (loc || '').toString().toUpperCase().trim();
-  if (!full) return false;
-  // e.g. "AN-PR/JMK|PRGS MAJUN" — excluded from the report entirely.
-  return full.split('|').some(seg => seg.trim() === 'PRGS MAJUN' || seg.trim() === 'MAJUN');
-}
-
 function classifyLocation(loc){
   const full = (loc || '').toString().toUpperCase().trim();
   if (!full) return 'other';
@@ -600,7 +593,6 @@ function handleFile(file){
         if (lotKey && (lotVal === '' || lotVal === null || lotVal === undefined)) return;
 
         const loc = row[locKey];
-        if (isMajunLocation(loc)) return; // MAJUN location is excluded from the report entirely
 
         total++;
         const wh = (row[whKey] || 'TANPA WAREHOUSE').toString().trim() || 'TANPA WAREHOUSE';
