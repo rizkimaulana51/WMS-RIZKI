@@ -63,6 +63,7 @@
   const pivotSub = document.getElementById('pivotSub');
   const pivotNote = document.getElementById('pivotNote');
   const downloadPivotBtn = document.getElementById('downloadPivotBtn');
+  const copyPivotBtn = document.getElementById('copyPivotBtn');
 
   const statTotal   = document.getElementById('statTotal');
   const statUnique  = document.getElementById('statUnique');
@@ -885,19 +886,20 @@
     const missingCount = scans.filter(s => !s.rec).length;
     const dupCount = scans.filter(s => s.status === 'dup').length;
 
-    const groups = new Map(); // key: motif||container -> { motif, container, roll, meter }
+    const groups = new Map(); // key: motif||sku||container -> { motif, sku, container, roll, meter }
     for (const s of uniqueByBarcode.values()) {
       const motif = s.rec.productName || '(Tanpa nama motif)';
+      const sku = String(s.rec.productCode ?? '').trim() || '(Tanpa SKU)';
       const container = s.rec.container || '(Tanpa no container)';
-      const key = motif + '||' + container;
-      if (!groups.has(key)) groups.set(key, { motif, container, roll: 0, meter: 0 });
+      const key = motif + '||' + sku + '||' + container;
+      if (!groups.has(key)) groups.set(key, { motif, sku, container, roll: 0, meter: 0 });
       const g = groups.get(key);
       g.roll += 1;
       g.meter += parseNum(s.rec.qty);
     }
 
     const rows = Array.from(groups.values()).sort((a, b) =>
-      a.motif.localeCompare(b.motif, 'id') || a.container.localeCompare(b.container, 'id')
+      a.motif.localeCompare(b.motif, 'id') || a.sku.localeCompare(b.sku, 'id') || a.container.localeCompare(b.container, 'id')
     );
     return { rows, missingCount, dupCount, uniqueCount: uniqueByBarcode.size };
   }
@@ -909,20 +911,23 @@
 
     if (source.length === 0) {
       pivotSub.textContent = 'Belum ada data untuk direkap';
-      pivotBody.innerHTML = '<tr class="empty-row"><td colspan="4">Belum ada data untuk direkap.</td></tr>';
+      pivotBody.innerHTML = '<tr class="empty-row"><td colspan="5">Belum ada data untuk direkap.</td></tr>';
       pivotFoot.innerHTML = '';
       pivotNote.textContent = '';
       return;
     }
 
-    pivotSub.textContent = `${rows.length.toLocaleString('id-ID')} kombinasi motif × container`;
+    pivotSub.textContent = `${rows.length.toLocaleString('id-ID')} kombinasi motif × SKU × container`;
 
     if (rows.length === 0) {
-      pivotBody.innerHTML = '<tr class="empty-row"><td colspan="4">Tidak ada barcode valid (ditemukan di database) pada cakupan ini.</td></tr>';
+      pivotBody.innerHTML = '<tr class="empty-row"><td colspan="5">Tidak ada barcode valid (ditemukan di database) pada cakupan ini.</td></tr>';
       pivotFoot.innerHTML = '';
     } else {
       pivotBody.innerHTML = rows.map(r => `<tr>
         <td>${escapeHtml(r.motif)}</td>
+        ${r.sku === '(Tanpa SKU)'
+          ? `<td class="barcode-cell"><span class="muted">${escapeHtml(r.sku)}</span></td>`
+          : `<td class="barcode-cell sku-cell" data-copy-sku="${escapeHtml(r.sku)}" title="Klik untuk menyalin SKU">${escapeHtml(r.sku)}</td>`}
         <td class="barcode-cell">${escapeHtml(r.container)}</td>
         <td>${r.roll.toLocaleString('id-ID')}</td>
         <td>${r.meter.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
@@ -931,7 +936,7 @@
       const totalRoll = rows.reduce((a, r) => a + r.roll, 0);
       const totalMeter = rows.reduce((a, r) => a + r.meter, 0);
       pivotFoot.innerHTML = `<tr>
-        <td colspan="2">Total (${uniqueCount.toLocaleString('id-ID')} roll unik)</td>
+        <td colspan="3">Total (${uniqueCount.toLocaleString('id-ID')} roll unik)</td>
         <td>${totalRoll.toLocaleString('id-ID')}</td>
         <td>${totalMeter.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
       </tr>`;
@@ -945,6 +950,29 @@
 
   pivotScope.addEventListener('change', renderPivot);
 
+  // klik sel SKU = salin SKU itu
+  pivotBody.addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-copy-sku]');
+    if (!cell) return;
+    const sku = cell.getAttribute('data-copy-sku');
+    copyText(sku).then(() => {
+      showToast(`SKU ${sku} disalin`, 1600);
+      cell.classList.add('is-copied');
+      setTimeout(() => cell.classList.remove('is-copied'), 900);
+    });
+  });
+
+  // salin seluruh pivot (dipisah tab, siap paste ke Excel / Google Sheets)
+  copyPivotBtn.addEventListener('click', () => {
+    const { rows } = computePivot(getPivotSourceScans());
+    if (!rows.length) { showToast('Belum ada data pivot untuk disalin'); return; }
+    const fmtMeter = (n) => Number(n.toFixed(2));
+    const lines = [['Nama Motif', 'SKU', 'No Container', 'Total Roll', 'Total Meter'].join('\t')];
+    for (const r of rows) lines.push([r.motif, r.sku, r.container, r.roll, fmtMeter(r.meter)].join('\t'));
+    lines.push(['TOTAL', '', '', rows.reduce((a, r) => a + r.roll, 0), fmtMeter(rows.reduce((a, r) => a + r.meter, 0))].join('\t'));
+    copyText(lines.join('\n')).then(() => showToast(`Pivot disalin (${rows.length} baris), siap paste ke Excel`, 2400));
+  });
+
   downloadPivotBtn.addEventListener('click', () => {
     const source = getPivotSourceScans();
     const { rows } = computePivot(source);
@@ -954,6 +982,7 @@
     }
     const exportRows = rows.map(r => ({
       'Nama Motif': r.motif,
+      'SKU': r.sku,
       'No Container': r.container,
       'Total Roll': r.roll,
       'Total Meter': Number(r.meter.toFixed(2)),
@@ -961,7 +990,7 @@
     const totalRoll = rows.reduce((a, r) => a + r.roll, 0);
     const totalMeter = rows.reduce((a, r) => a + r.meter, 0);
     exportRows.push({
-      'Nama Motif': 'TOTAL', 'No Container': '',
+      'Nama Motif': 'TOTAL', 'SKU': '', 'No Container': '',
       'Total Roll': totalRoll, 'Total Meter': Number(totalMeter.toFixed(2)),
     });
     const ws = XLSX.utils.json_to_sheet(exportRows);

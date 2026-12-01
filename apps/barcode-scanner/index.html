@@ -237,7 +237,7 @@
     <div class="card pivot-card">
       <div class="card-head card-head--table">
         <div>
-          <h2>05 — Pivot: Motif × Container</h2>
+          <h2>05 — Pivot: Motif × SKU × Container</h2>
           <span class="card-sub" id="pivotSub">Rekap total roll &amp; total meter</span>
         </div>
         <div class="table-actions">
@@ -245,6 +245,7 @@
             <option value="active">Sesi aktif</option>
             <option value="history-all">Riwayat — semua pemilik</option>
           </select>
+          <button class="btn btn--ghost btn--sm" id="copyPivotBtn" type="button">Salin Pivot</button>
           <button class="btn btn--primary btn--sm" id="downloadPivotBtn" type="button">Unduh Pivot .xlsx</button>
         </div>
       </div>
@@ -254,13 +255,14 @@
           <thead>
             <tr>
               <th>Nama Motif</th>
+              <th>SKU</th>
               <th>No Container</th>
               <th>Total Roll</th>
               <th>Total Meter</th>
             </tr>
           </thead>
           <tbody id="pivotBody">
-            <tr class="empty-row"><td colspan="4">Belum ada data untuk direkap.</td></tr>
+            <tr class="empty-row"><td colspan="5">Belum ada data untuk direkap.</td></tr>
           </tbody>
           <tfoot id="pivotFoot"></tfoot>
         </table>
