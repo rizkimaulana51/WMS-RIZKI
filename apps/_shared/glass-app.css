@@ -330,3 +330,8 @@ h1,h2,h3,strong,b{color:inherit;}
 .app-barcode .btn:disabled{opacity:.55;cursor:default}
 .app-barcode .field-need{border-color:#fb923c !important;box-shadow:0 0 0 4px rgba(251,146,60,.35) !important;animation:needShake .4s}
 @keyframes needShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* pivot: sel SKU bisa diklik untuk disalin */
+.app-barcode .sku-cell{cursor:copy;font-weight:700;color:#d6cfff !important;transition:background .15s}
+.app-barcode .sku-cell:hover{background:rgba(139,123,255,.2) !important}
+.app-barcode .sku-cell.is-copied{background:rgba(52,211,153,.3) !important}
