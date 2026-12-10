@@ -78,6 +78,19 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search.focus(); search.select(); }
   });
 
+  /* ---------- Sakelar warna latar bergerak ---------- */
+  const fxBtn = $('fxToggle');
+  function setFx(on, save) {
+    document.body.classList.toggle('no-fx', !on);
+    fxBtn.setAttribute('aria-pressed', String(on));
+    $('fxLabel').textContent = 'Warna latar bergerak: ' + (on ? 'nyala' : 'mati');
+    if (save) { try { localStorage.setItem('wms_fx', on ? 'on' : 'off'); } catch (e) { /* abaikan */ } }
+  }
+  let fxSaved = null;
+  try { fxSaved = localStorage.getItem('wms_fx'); } catch (e) { /* abaikan */ }
+  setFx(fxSaved !== 'off', false);
+  fxBtn.addEventListener('click', () => setFx(fxBtn.getAttribute('aria-pressed') !== 'true', true));
+
   /* ---------- Jam & tanggal ---------- */
   const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
