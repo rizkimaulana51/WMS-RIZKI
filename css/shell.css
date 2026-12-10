@@ -34,15 +34,28 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
    LATAR — cahaya berwarna & benda kaca melayang
    ========================================================= */
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;
-  background:
-    radial-gradient(120% 90% at 0% 0%, #0f0a2e 0%, transparent 55%),
-    radial-gradient(100% 80% at 100% 100%, #170a2b 0%, transparent 60%),
-    #05040f}
-.glow{position:absolute;border-radius:50%;filter:blur(100px);opacity:.3}
-.g1{width:42vmax;height:42vmax;background:#5b45ff;top:-16vmax;left:-12vmax}
-.g2{width:34vmax;height:34vmax;background:#1f8bff;top:-10vmax;right:-8vmax;opacity:.18}
-.g3{width:34vmax;height:34vmax;background:#ff4fa3;bottom:-18vmax;left:28%;opacity:.16}
-.g4{width:26vmax;height:26vmax;background:#ff9a4d;bottom:-12vmax;right:-6vmax;opacity:.13}
+  background:linear-gradient(125deg,#05040f 0%,#090a2c 20%,#14092a 40%,#06171f 60%,#17081c 80%,#05040f 100%);
+  background-size:400% 400%;
+  animation:baseShift 36s ease-in-out infinite}
+@keyframes baseShift{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
+
+/* pita warna gelap yang berputar sangat pelan */
+.aurora{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:.34;
+  background:conic-gradient(from 0deg,rgba(42,31,143,0),#2a1f8f 10%,rgba(11,110,122,0) 22%,#0b6e7a 34%,rgba(107,31,110,0) 46%,#6b1f6e 58%,rgba(122,29,61,0) 70%,#7a1d3d 80%,rgba(18,48,107,0) 90%,#12306b 96%,rgba(42,31,143,0));
+  animation:auroraSpin 80s linear infinite;will-change:transform}
+@keyframes auroraSpin{to{transform:rotate(360deg)}}
+
+/* gumpalan cahaya: berpindah dan berdenyut bergantian sehingga warna dominan terus berganti */
+.glow{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity;
+  animation:glowDrift 28s ease-in-out infinite,glowPulse 16s ease-in-out infinite}
+@keyframes glowDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(7vmax,5vmax,0) scale(1.18)}}
+@keyframes glowPulse{0%,100%{opacity:.04}50%{opacity:.5}}
+.g1{width:56vmax;height:56vmax;top:-20vmax;left:-14vmax;background:radial-gradient(circle,#3a2bd8 0%,transparent 66%)}
+.g2{width:50vmax;height:50vmax;top:-14vmax;right:-12vmax;background:radial-gradient(circle,#0e8a9a 0%,transparent 66%);animation-delay:-9s,-4s}
+.g3{width:52vmax;height:52vmax;bottom:-22vmax;left:24%;background:radial-gradient(circle,#8a1a9c 0%,transparent 66%);animation-delay:-17s,-8s}
+.g4{width:46vmax;height:46vmax;bottom:-16vmax;right:-8vmax;background:radial-gradient(circle,#b0301f 0%,transparent 66%);animation-delay:-5s,-12s;animation-duration:32s,20s}
+.g5{width:40vmax;height:40vmax;top:34%;left:-14vmax;background:radial-gradient(circle,#0f7a5c 0%,transparent 66%);animation-delay:-13s,-2s;animation-duration:34s,22s}
+.g6{width:44vmax;height:44vmax;top:26%;right:12%;background:radial-gradient(circle,#1d4ed8 0%,transparent 66%);animation-delay:-21s,-14s;animation-duration:30s,18s}
 
 .orb,.cube,.ring{position:absolute;pointer-events:none;opacity:.42}
 .orb{border-radius:50%;
@@ -67,7 +80,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   animation:drift 22s ease-in-out infinite;animation-delay:-3s}
 @keyframes drift{0%,100%{transform:translate(0,0) rotate(var(--rot,0deg))}50%{transform:translate(10px,-18px) rotate(var(--rot,0deg))}}
 .cube{--rot:20deg}
-@media (prefers-reduced-motion:reduce){.orb,.cube,.ring{animation:none}}
+@media (prefers-reduced-motion:reduce){.bg,.aurora,.glow,.orb,.cube,.ring{animation:none !important}.glow{opacity:.2}}
+body.no-fx .bg,body.no-fx .aurora,body.no-fx .glow,body.no-fx .orb,body.no-fx .cube,body.no-fx .ring{animation:none !important}
+body.no-fx .glow{opacity:.18}
+
+@keyframes accentShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+body.no-fx .brand-logo,body.no-fx .nav-item.active .ico{animation:none}
+@media (prefers-reduced-motion:reduce){.brand-logo,.nav-item.active .ico{animation:none !important}}
 
 /* =========================================================
    GLASS
@@ -90,7 +109,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 
 .brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
 .brand-logo{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(145deg,#8b7bff,#a855f7);
+  background:linear-gradient(135deg,#6a5cff,#a855f7,#3aa0ff,#6a5cff);background-size:300% 300%;animation:accentShift 14s ease-in-out infinite;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(124,108,255,.55)}
 .brand-text strong{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
 .brand-text small{color:var(--muted);font-size:12px}
@@ -103,7 +122,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);box-shadow:var(--edge);transition:.18s}
 .nav-item:hover{background:rgba(255,255,255,.06);color:var(--ink)}
 .nav-item.active{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:var(--edge)}
-.nav-item.active .ico{background:linear-gradient(145deg,#8b7bff,#a855f7);border-color:rgba(255,255,255,.35);
+.nav-item.active .ico{background:linear-gradient(135deg,#6a5cff,#a855f7,#3aa0ff,#6a5cff);background-size:300% 300%;animation:accentShift 14s ease-in-out infinite;border-color:rgba(255,255,255,.35);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(124,108,255,.55);color:#fff}
 .nav-item.dim{opacity:.3}
 
@@ -260,3 +279,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .hb{grid-template-columns:90px 1fr auto}
   .donut{margin:0 auto}
 }
+
+/* sakelar animasi latar */
+.fx-toggle{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:9px 12px;border-radius:14px;cursor:pointer;
+  font:600 12px var(--font);color:var(--muted);text-align:left;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.fx-toggle:hover{background:rgba(255,255,255,.09);color:var(--ink)}
+.fx-dot{width:30px;height:17px;border-radius:999px;flex:none;position:relative;background:linear-gradient(135deg,#6a5cff,#a855f7);transition:.2s}
+.fx-dot::after{content:"";position:absolute;top:2px;left:15px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.2s}
+.fx-toggle[aria-pressed="false"] .fx-dot{background:rgba(255,255,255,.18)}
+.fx-toggle[aria-pressed="false"] .fx-dot::after{left:2px}
