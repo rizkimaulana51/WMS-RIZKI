@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Warehouse Occupancy</title>
+  <link rel="stylesheet" href="/apps/warehouse-occupancy/style.css">
+  <link rel="stylesheet" href="/apps/_shared/glass-app.css">
+</head>
+<body class="app-occupancy">
+  <header class="glass bar">
+    <div>
+      <h1>Warehouse Occupancy</h1>
+      <p>Okupansi lokasi gudang dari file Stock Quant</p>
+    </div>
+    <div class="bar-right">
+      <span id="fileName" class="pill" hidden></span>
+      <label class="btn" for="file" id="pickLabel">Pilih file Excel</label>
+      <input id="file" type="file" accept=".xlsx,.xlsm,.xls" hidden>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sebelum upload -->
+    <section id="start" class="start">
+      <label class="glass drop" for="file" id="drop">
+        <strong>Letakkan file Stock Quant di sini</strong>
+        <span>atau klik untuk memilih file Excel</span>
+        <small>File diproses di browser Anda dan tidak dikirim ke server.</small>
+      </label>
+      <p id="error" class="glass error" role="alert" hidden></p>
+    </section>
+
+    <!-- Setelah upload -->
+    <section id="app" hidden>
+      <div class="top-grid">
+        <article class="glass kpi">
+          <span class="label">KPI SOP</span>
+          <strong id="kpi" class="big">-</strong>
+          <div id="meters" class="meters"></div>
+        </article>
+        <div id="stats" class="stats"></div>
+      </div>
+
+      <nav class="glass toolbar">
+        <div id="tabs" class="tabs"></div>
+        <input id="search" type="search" placeholder="Cari motif, barcode, atau lokasi" aria-label="Cari">
+      </nav>
+
+      <div id="filters" class="filters"></div>
+
+      <section id="p-floor1" class="panel"></section>
+      <section id="p-floor2" class="panel" hidden></section>
+      <section id="p-special" class="panel" hidden></section>
+      <section id="p-relokasi" class="panel" hidden></section>
+      <section id="p-dead" class="panel" hidden></section>
+
+      <details class="glass info" id="info"></details>
+    </section>
+  </main>
+
+  <dialog id="modal" class="glass modal"></dialog>
+  <div id="toast" class="glass toast" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="/apps/warehouse-occupancy/app.js"></script>
+</body>
+</html>
