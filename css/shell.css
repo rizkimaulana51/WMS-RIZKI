@@ -14,7 +14,7 @@
   --shadow:0 18px 50px rgba(2,0,20,.55);
   --r-lg:28px;
   --r-md:20px;
-  --side-w:262px;
+  --side-w:280px;
   --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 *{box-sizing:border-box}
@@ -183,7 +183,7 @@ body.no-fx .brand-logo,body.no-fx .nav-item.active .ico{animation:none}
 .stat-col{grid-column:span 4;display:grid;gap:14px}
 .donut-card{grid-column:span 5}
 .bars-card{grid-column:span 7}
-.quick{grid-column:span 4}
+.quick{grid-column:span 3}
 
 /* kotak ikon gradient (seperti referensi) */
 .tile{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;color:#fff;flex:none;
@@ -257,6 +257,7 @@ body.no-fx .brand-logo,body.no-fx .nav-item.active .ico{animation:none}
   .welcome,.stat-col{grid-column:span 12}
   .stat-col{grid-template-columns:repeat(2,1fr)}
   .donut-card,.bars-card{grid-column:span 12}
+  .quick{grid-column:span 6}
   .titles p{display:none}
 }
 @media (max-width:900px){
