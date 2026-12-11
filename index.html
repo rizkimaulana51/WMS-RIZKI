@@ -55,6 +55,10 @@
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14"/></svg></span>
         <span class="lbl">Barcode Scanning</span>
       </a>
+      <a href="#occupancy" class="nav-item" data-route="occupancy">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
+        <span class="lbl">Warehouse Occupancy</span>
+      </a>
     </nav>
 
     <div class="side-foot">
@@ -154,6 +158,10 @@
             <span class="tile t-pink"><svg viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14"/></svg></span>
             <div><strong>Barcode Scanning</strong><small>Cek stok per barcode</small></div>
           </a>
+          <a class="quick glass q4" href="#occupancy">
+            <span class="tile t-orange"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
+            <div><strong>Warehouse Occupancy</strong><small>Okupansi lokasi gudang</small></div>
+          </a>
         </div>
       </section>
 
@@ -170,6 +178,10 @@
         <div class="loader"><i></i><span>Memuat Barcode Scanning…</span></div>
         <iframe title="Barcode Scanning" data-src="/apps/barcode-scanner/" loading="lazy"
                 allow="camera; clipboard-write"></iframe>
+      </section>
+      <section class="view frame-view" id="view-occupancy" hidden>
+        <div class="loader"><i></i><span>Memuat Warehouse Occupancy…</span></div>
+        <iframe title="Warehouse Occupancy" data-src="/apps/warehouse-occupancy/" loading="lazy"></iframe>
       </section>
     </main>
   </div>
