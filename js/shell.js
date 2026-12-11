@@ -5,6 +5,7 @@
     home:     { title: 'Dashboard',         desc: 'Ringkasan semua modul gudang',                       kw: 'dashboard beranda ringkasan home' },
     report:   { title: 'Report Daily',      desc: 'Generator laporan flooring dari data stock quant',   kw: 'report daily laporan flooring stock quant excel harian' },
     tracking: { title: 'Tracking Location', desc: 'Perpindahan barang dari PDF Location Transfer',      kw: 'tracking location lokasi pindah transfer pdf riwayat' },
+    occupancy:{ title: 'Warehouse Occupancy', desc: 'Okupansi lokasi gudang dari file Stock Quant',     kw: 'warehouse occupancy okupansi lokasi rak lantai peta relokasi deadstock kpi sop' },
     barcode:  { title: 'Barcode Scanning',  desc: 'Cek stok per barcode terhadap database Excel',       kw: 'barcode scanning scan stok database duplikat' },
   };
 
