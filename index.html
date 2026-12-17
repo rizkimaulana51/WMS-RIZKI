@@ -17,6 +17,8 @@
 <!-- latar: cahaya berwarna + benda kaca melayang -->
 <div class="bg" aria-hidden="true">
   <span class="aurora"></span>
+  <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
+  <div class="bubbles" id="bubbles"></div>
   <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
   <span class="glow g4"></span><span class="glow g5"></span><span class="glow g6"></span>
   <span class="orb o1"></span>
@@ -58,6 +60,10 @@
       <a href="#occupancy" class="nav-item" data-route="occupancy">
         <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
         <span class="lbl">Warehouse Occupancy</span>
+      </a>
+      <a href="#putaway" class="nav-item" data-route="putaway">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+        <span class="lbl">Report Putaway</span>
       </a>
     </nav>
 
@@ -162,6 +168,10 @@
             <span class="tile t-orange"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
             <div><strong>Warehouse Occupancy</strong><small>Okupansi lokasi gudang</small></div>
           </a>
+          <a class="quick glass q5" href="#putaway">
+            <span class="tile t-violet"><svg viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+            <div><strong>Report Putaway</strong><small>Laporan putaway per container</small></div>
+          </a>
         </div>
       </section>
 
@@ -182,6 +192,10 @@
       <section class="view frame-view" id="view-occupancy" hidden>
         <div class="loader"><i></i><span>Memuat Warehouse Occupancy…</span></div>
         <iframe title="Warehouse Occupancy" data-src="/apps/warehouse-occupancy/" loading="lazy"></iframe>
+      </section>
+      <section class="view frame-view" id="view-putaway" hidden>
+        <div class="loader"><i></i><span>Memuat Report Putaway…</span></div>
+        <iframe title="Report Putaway" data-src="/apps/report-putaway/" loading="lazy"></iframe>
       </section>
     </main>
   </div>
