@@ -5,6 +5,7 @@
     home:     { title: 'Dashboard',         desc: 'Ringkasan semua modul gudang',                       kw: 'dashboard beranda ringkasan home' },
     report:   { title: 'Report Daily',      desc: 'Generator laporan flooring dari data stock quant',   kw: 'report daily laporan flooring stock quant excel harian' },
     tracking: { title: 'Tracking Location', desc: 'Perpindahan barang dari PDF Location Transfer',      kw: 'tracking location lokasi pindah transfer pdf riwayat' },
+    putaway:  { title: 'Report Putaway',     desc: 'Laporan putaway per container dari file stock picking', kw: 'report putaway stock picking container pivot pdf staging inbound' },
     occupancy:{ title: 'Warehouse Occupancy', desc: 'Okupansi lokasi gudang dari file Stock Quant',     kw: 'warehouse occupancy okupansi lokasi rak lantai peta relokasi deadstock kpi sop' },
     barcode:  { title: 'Barcode Scanning',  desc: 'Cek stok per barcode terhadap database Excel',       kw: 'barcode scanning scan stok database duplikat' },
   };
@@ -78,6 +79,24 @@
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search.focus(); search.select(); }
   });
+
+  /* ---------- Gelembung kaca di latar ---------- */
+  (function makeBubbles() {
+    const box = $('bubbles');
+    if (!box) return;
+    const tints = ['rgba(130,110,255,.18)', 'rgba(58,160,255,.16)', 'rgba(255,111,177,.13)', 'rgba(52,211,153,.12)', 'rgba(255,164,92,.11)'];
+    const count = window.innerWidth < 900 ? 9 : 18;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('i');
+      el.className = 'bubble';
+      const size = Math.round(rnd(16, 96));
+      el.style.cssText =
+        `--x:${rnd(2, 96).toFixed(1)}%;--s:${size}px;--d:${rnd(26, 58).toFixed(0)}s;--delay:${(-rnd(0, 58)).toFixed(0)}s;` +
+        `--sway:${rnd(-5, 5).toFixed(1)}vw;--o:${rnd(.45, .85).toFixed(2)};--tint:${tints[i % tints.length]}`;
+      box.appendChild(el);
+    }
+  })();
 
   /* ---------- Sakelar warna latar bergerak ---------- */
   const fxBtn = $('fxToggle');
