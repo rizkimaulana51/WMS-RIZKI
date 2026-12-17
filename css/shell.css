@@ -57,6 +57,36 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .g5{width:40vmax;height:40vmax;top:34%;left:-14vmax;background:radial-gradient(circle,#0f7a5c 0%,transparent 66%);animation-delay:-13s,-2s;animation-duration:34s,22s}
 .g6{width:44vmax;height:44vmax;top:26%;right:12%;background:radial-gradient(circle,#1d4ed8 0%,transparent 66%);animation-delay:-21s,-14s;animation-duration:30s,18s}
 
+/* awan lembut: melintas pelan dari kiri ke kanan, warnanya gelap dan transparan */
+.cloud{position:absolute;left:0;top:var(--y,20%);width:var(--w,62vmax);height:calc(var(--w,62vmax) * .36);opacity:var(--o,.5);
+  transform:translate3d(-80vmax,0,0);will-change:transform;
+  background:
+    radial-gradient(ellipse 30% 56% at 20% 62%,var(--c1,rgba(90,70,220,.34)),transparent 72%),
+    radial-gradient(ellipse 28% 68% at 44% 42%,var(--c2,rgba(40,120,200,.28)),transparent 72%),
+    radial-gradient(ellipse 32% 52% at 68% 60%,var(--c1,rgba(90,70,220,.34)),transparent 72%),
+    radial-gradient(ellipse 22% 46% at 88% 52%,var(--c2,rgba(40,120,200,.28)),transparent 72%);
+  animation:cloudDrift var(--d,90s) linear infinite var(--delay,0s)}
+@keyframes cloudDrift{from{transform:translate3d(-80vmax,0,0)}to{transform:translate3d(calc(100vw + 20vmax),0,0)}}
+.c1{--y:6%;--w:64vmax;--d:110s;--delay:-30s;--o:.55;--c1:rgba(80,64,210,.34);--c2:rgba(30,110,190,.26)}
+.c2{--y:38%;--w:54vmax;--d:140s;--delay:-95s;--o:.45;--c1:rgba(20,130,140,.28);--c2:rgba(90,50,170,.26)}
+.c3{--y:62%;--w:70vmax;--d:125s;--delay:-12s;--o:.5;--c1:rgba(140,40,150,.28);--c2:rgba(60,70,200,.26)}
+.c4{--y:80%;--w:48vmax;--d:100s;--delay:-70s;--o:.4;--c1:rgba(30,120,100,.26);--c2:rgba(120,40,100,.24)}
+
+/* gelembung kaca: naik perlahan sambil bergoyang; dibuat oleh js/shell.js */
+.bubbles{position:absolute;inset:0;pointer-events:none}
+.bubble{position:absolute;bottom:-14vmax;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.34) 0%,rgba(255,255,255,.07) 34%,var(--tint,rgba(130,110,255,.16)) 72%,rgba(255,255,255,.02) 100%);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:inset -5px -7px 14px var(--tint,rgba(130,110,255,.16)),inset 3px 3px 8px rgba(255,255,255,.1),0 0 18px var(--tint,rgba(130,110,255,.12));
+  will-change:transform,opacity;
+  animation:bubbleRise var(--d) linear infinite var(--delay)}
+@keyframes bubbleRise{
+  0%{transform:translate3d(0,0,0) scale(.85);opacity:0}
+  10%{opacity:var(--o)}
+  50%{transform:translate3d(var(--sway),-58vh,0) scale(1)}
+  88%{opacity:var(--o)}
+  100%{transform:translate3d(calc(var(--sway) * -1),-125vh,0) scale(1.08);opacity:0}}
+
 .orb,.cube,.ring{position:absolute;pointer-events:none;opacity:.42}
 .orb{border-radius:50%;
   background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.7),rgba(255,255,255,.12) 38%,rgba(124,108,255,.28) 100%);
@@ -80,7 +110,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   animation:drift 22s ease-in-out infinite;animation-delay:-3s}
 @keyframes drift{0%,100%{transform:translate(0,0) rotate(var(--rot,0deg))}50%{transform:translate(10px,-18px) rotate(var(--rot,0deg))}}
 .cube{--rot:20deg}
+@media (prefers-reduced-motion:reduce){.bubble,.cloud{animation:none !important;opacity:0 !important}}
 @media (prefers-reduced-motion:reduce){.bg,.aurora,.glow,.orb,.cube,.ring{animation:none !important}.glow{opacity:.2}}
+body.no-fx .bubble,body.no-fx .cloud{animation:none !important;opacity:0 !important}
 body.no-fx .bg,body.no-fx .aurora,body.no-fx .glow,body.no-fx .orb,body.no-fx .cube,body.no-fx .ring{animation:none !important}
 body.no-fx .glow{opacity:.18}
 
@@ -183,7 +215,8 @@ body.no-fx .brand-logo,body.no-fx .nav-item.active .ico{animation:none}
 .stat-col{grid-column:span 4;display:grid;gap:14px}
 .donut-card{grid-column:span 5}
 .bars-card{grid-column:span 7}
-.quick{grid-column:span 3}
+.quick{grid-column:span 4}
+.q4,.q5{grid-column:span 6}
 
 /* kotak ikon gradient (seperti referensi) */
 .tile{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;color:#fff;flex:none;
