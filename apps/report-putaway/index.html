@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report Putaway</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="/apps/report-putaway/style.css">
+<link rel="stylesheet" href="/apps/_shared/glass-app.css">
+</head>
+<body class="app-putaway">
+<main class="pw">
+
+  <header class="pw-head card">
+    <div>
+      <h1>Report Putaway</h1>
+      <p>Upload file stock picking, pilih container, lalu unduh laporannya sebagai PDF</p>
+    </div>
+    <div class="pw-file" id="fileBox" hidden>
+      <span class="pw-chip" id="fileName">—</span>
+      <button class="btn-outline pw-btn" id="changeBtn" type="button">Ganti file</button>
+    </div>
+  </header>
+
+  <!-- ===== Upload ===== -->
+  <section id="uploadView">
+    <label class="pw-drop" id="drop">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong>Letakkan file Stock Picking di sini</strong>
+      <span>atau klik untuk memilih file Excel</span>
+      <small>Kolom yang dibaca: Lot/Serial, Product/Name, Nomor Container, Source Location, Destination Location, Done, Status.<br>File diproses di browser Anda dan tidak dikirim ke server.</small>
+    </label>
+    <p class="pw-error" id="errorBox" hidden></p>
+  </section>
+
+  <!-- ===== Pilih container & laporan ===== -->
+  <section id="workView" hidden>
+
+    <div class="card pw-controls">
+      <div class="pw-field pw-field--wide">
+        <span class="pw-label">Container</span>
+        <div class="ms" id="ms">
+          <button class="ms-btn" id="msBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="msLabel">Pilih container…</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="ms-panel" id="msPanel" hidden>
+            <input class="ms-search" id="msSearch" type="search" placeholder="Cari container…" autocomplete="off">
+            <div class="ms-actions">
+              <button type="button" id="msAll">Pilih semua</button>
+              <button type="button" id="msNone">Hapus pilihan</button>
+            </div>
+            <ul class="ms-list" id="msList" role="listbox" aria-multiselectable="true"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="pw-field">
+        <span class="pw-label">Dibuat oleh</span>
+        <input type="text" id="madeBy" placeholder="Nama (opsional)">
+      </div>
+      <div class="pw-field">
+        <span class="pw-label">Diketahui oleh</span>
+        <input type="text" id="knownBy" placeholder="Nama (opsional)">
+      </div>
+
+      <div class="pw-field pw-actions">
+        <label class="pw-check" id="doneOnlyBox" hidden><input type="checkbox" id="doneOnly" checked> Hanya status done</label>
+        <button class="btn-primary pw-btn" id="pdfBtn" type="button" disabled>Unduh PDF</button>
+      </div>
+    </div>
+
+    <div class="card pw-report" id="reportCard">
+      <div class="pw-empty">Pilih container di atas untuk menampilkan laporannya.</div>
+    </div>
+  </section>
+
+</main>
+<div class="pw-toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/apps/report-putaway/app.js"></script>
+</body>
+</html>
