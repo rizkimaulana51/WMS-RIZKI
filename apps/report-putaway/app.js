@@ -262,24 +262,73 @@
   $('knownBy').addEventListener('input', onSign);
 
   /* ---------------- export PDF ---------------- */
-  function exportPdf() {
-    const pv = buildPivot();
-    if (!pv.groups.length) return;
-    if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF gagal dimuat. Periksa koneksi internet.', 3500); return; }
+  const ORI_KEY = 'wms_putaway_ori_v1';
+  let orientation = 'landscape';
+  try { if (localStorage.getItem(ORI_KEY) === 'portrait') orientation = 'portrait'; } catch (e) { /* abaikan */ }
+  function setOrientation(o, save) {
+    orientation = o;
+    $('oriL').setAttribute('aria-pressed', String(o === 'landscape'));
+    $('oriP').setAttribute('aria-pressed', String(o === 'portrait'));
+    if (save) { try { localStorage.setItem(ORI_KEY, o); } catch (e) { /* abaikan */ } }
+  }
+  setOrientation(orientation, false);
+  $('oriL').addEventListener('click', () => setOrientation('landscape', true));
+  $('oriP').addEventListener('click', () => setOrientation('portrait', true));
 
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  // Lebar kolom dihitung dari teks sebenarnya agar baris tidak terlipat selama masih muat di kertas.
+  // Sisa lebar dibagi ke kolom Product / Source / Destination sehingga tabel selalu selebar area cetak.
+  function computeWidths(doc, pv, fs, availW) {
+    const PADH = 10;
+    const tw = (t, style) => { doc.setFont('helvetica', style); doc.setFontSize(fs); return doc.getTextWidth(String(t)); };
+    const heads = ['Nomor Container', 'Product', 'Source Location', 'Destination Location', 'Qty Roll', 'Qty Meter'];
+    const nat = heads.map((h) => tw(h, 'bolditalic'));
+    const min = heads.map((h) => Math.max(...h.split(' ').map((x) => tw(x, 'bolditalic'))));
+    // kolom angka & container: judul boleh turun baris, jadi lebar alami = isi sel
+    [0, 4, 5].forEach((i) => { nat[i] = min[i]; });
+    const bump = (i, t, style) => { nat[i] = Math.max(nat[i], tw(t, style)); min[i] = Math.max(min[i], ...String(t).split(/\s+/).map((x) => tw(x, style))); };
+    for (const g of pv.groups) {
+      bump(0, g.name, 'bold');
+      for (const l of g.lines) { bump(1, l.product, 'normal'); bump(2, l.source, 'normal'); bump(3, l.dest, 'normal'); bump(4, fmt(l.roll), 'normal'); bump(5, fmt(l.meter), 'normal'); }
+      bump(4, fmt(g.roll), 'bold'); bump(5, fmt(g.meter), 'bold');
+    }
+    bump(4, fmt(pv.roll), 'bold'); bump(5, fmt(pv.meter), 'bold');
+    for (let i = 0; i < 6; i++) { nat[i] += PADH + 1; min[i] += PADH + 1; }
+
+    const total = nat.reduce((a, b) => a + b, 0);
+    const flex = [1, 2, 3];
+    const widths = nat.slice();
+    let wrapped = false;
+    if (total <= availW) {
+      const extra = availW - total, base = flex.reduce((a, i) => a + nat[i], 0);
+      flex.forEach((i) => { widths[i] += extra * nat[i] / base; });
+    } else {
+      wrapped = true;
+      const need = total - availW;
+      const room = flex.reduce((a, i) => a + (nat[i] - min[i]), 0);
+      const k = room > 0 ? Math.min(1, need / room) : 0;
+      flex.forEach((i) => { widths[i] -= (nat[i] - min[i]) * k; });
+      const left = need - room * k;                    // masih kurang -> kolom lain ikut menyempit (kata bisa terpotong; dideteksi pemeriksa)
+      if (left > 0) { const sum = widths.reduce((a, b) => a + b, 0); widths.forEach((w, i) => { widths[i] = w * (sum - left) / sum; }); }
+    }
+    return { widths, wrapped };
+  }
+
+  // Menggambar judul + tabel ke `doc` dengan ukuran huruf `fs` dan jarak baris `pad`.
+  function drawReport(doc, pv, fs, pad, probe) {
     const W = doc.internal.pageSize.getWidth();
-    const H = doc.internal.pageSize.getHeight();
-    const M = 36;
+    const M = 28;
     const multi = pv.groups.length > 1;
-
-    const title = reportTitle(pv);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(20);
-    doc.text(title, W / 2, 46, { align: 'center' });
     const sub = dateRange(pv.groups.map((g) => g.name));
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110);
-    if (sub) doc.text(sub, W / 2, 62, { align: 'center' });
+    const titleSize = Math.min(24, 13 + fs * 0.7);
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(titleSize); doc.setTextColor(20);
+    doc.text(reportTitle(pv), W / 2, M + titleSize * 0.6, { align: 'center' });
+    let y = M + titleSize * 0.6 + 6;
+    if (sub) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(9, fs * 0.8)); doc.setTextColor(110);
+      doc.text(sub, W / 2, y + 12, { align: 'center' });
+      y += 18;
+    }
 
     const head = [['Nomor Container', 'Product', 'Source Location', 'Destination Location', 'Qty Roll', 'Qty Meter']];
     const body = [];
@@ -290,20 +339,26 @@
     }
     const foot = [[{ content: 'Total Keseluruhan', colSpan: 4 }, fmt(pv.roll), fmt(pv.meter)]];
 
+    const { widths, wrapped } = computeWidths(doc, pv, fs, W - 2 * M);
+
     doc.autoTable({
-      startY: sub ? 74 : 66,
+      startY: y + 12,
       head, body, foot,
       theme: 'plain',
-      styles: { font: 'helvetica', fontSize: 9, cellPadding: { top: 4, bottom: 4, left: 5, right: 5 }, textColor: 20, overflow: 'linebreak' },
+      tableWidth: 'auto',                       // selebar area kertas (di dalam margin)
+      styles: { font: 'helvetica', fontSize: fs, cellPadding: { top: pad, bottom: pad, left: 5, right: 5 }, textColor: 20, overflow: 'linebreak', valign: 'middle' },
       headStyles: { fillColor: [208, 216, 230], textColor: 20, fontStyle: 'bolditalic' },
-      footStyles: { fillColor: [208, 216, 230], textColor: 20, fontStyle: 'bold', lineWidth: { top: 1.2 }, lineColor: [30, 30, 30] },
+      footStyles: { fillColor: [208, 216, 230], textColor: 20, fontStyle: 'bold' },
       columnStyles: {
-        0: { cellWidth: 90, fontStyle: 'bold' }, 1: { cellWidth: 92 }, 2: { cellWidth: 190 },
-        3: { cellWidth: 'auto' }, 4: { cellWidth: 52, halign: 'right' }, 5: { cellWidth: 64, halign: 'right' },
+        0: { cellWidth: widths[0], fontStyle: 'bold' },
+        1: { cellWidth: widths[1] },
+        2: { cellWidth: widths[2] },
+        3: { cellWidth: widths[3] },
+        4: { cellWidth: widths[4], halign: 'right' },
+        5: { cellWidth: widths[5], halign: 'right' },
       },
       didParseCell: (d) => {
-        if (d.section === 'head' && (d.column.index >= 4)) d.cell.styles.halign = 'right';
-        if (d.section === 'foot' && d.column.index >= 4) d.cell.styles.halign = 'right';
+        if ((d.section === 'head' || d.section === 'foot') && d.column.index >= 4) d.cell.styles.halign = 'right';
         if (d.section === 'body' && subRows.has(d.row.index)) {
           d.cell.styles.fontStyle = 'bold';
           d.cell.styles.fillColor = [236, 240, 247];
@@ -311,48 +366,104 @@
         }
       },
       didDrawCell: (d) => {
-        // garis tegas di atas baris Total Keseluruhan
-        if (d.section === 'foot') {
+        if (probe && !probe.broken) {            // ada kata yang lebih lebar dari selnya? (akan terpotong di tengah kata)
+          const raw = d.cell.raw && typeof d.cell.raw === 'object' ? d.cell.raw.content : d.cell.raw;
+          if (raw) {
+            const st = d.cell.styles;
+            doc.setFont('helvetica', st.fontStyle || 'normal'); doc.setFontSize(st.fontSize || fs);
+            const inner = d.cell.width - d.cell.padding('horizontal');
+            if (String(raw).split(/\s+/).some((w) => doc.getTextWidth(w) > inner + 0.8)) probe.broken = true;
+          }
+        }
+        if (d.section === 'foot') {            // garis tegas di atas Total Keseluruhan
           doc.setDrawColor(30); doc.setLineWidth(1.1);
           doc.line(d.cell.x, d.cell.y, d.cell.x + d.cell.width, d.cell.y);
         }
-        // garis tipis pemisah antar container
         if (d.section === 'body' && d.column.index === 0 && d.cell.raw !== '' && d.row.index > 0 && !subRows.has(d.row.index)) {
-          doc.setDrawColor(150); doc.setLineWidth(0.5);
-          doc.line(d.cell.x, d.cell.y, d.settings.margin.left + (W - M * 2), d.cell.y);
+          doc.setDrawColor(150); doc.setLineWidth(0.5);   // pemisah antar container
+          doc.line(d.cell.x, d.cell.y, W - M, d.cell.y);
         }
       },
-      margin: { left: M, right: M, top: 40, bottom: 44 },
+      margin: { left: M, right: M, top: M + 6, bottom: 40 },
       showFoot: 'lastPage',
       rowPageBreak: 'avoid',
     });
+    return { pages: doc.internal.getNumberOfPages(), endY: doc.lastAutoTable.finalY, fs, wrapped, broken: !!(probe && probe.broken) };
+  }
+
+  const SIG_H = 150;   // tinggi ruang tanda tangan
+
+  // Pilih ukuran huruf & jarak baris TERBESAR yang masih membuat seluruh laporan muat dalam 1 halaman.
+  // Jika laporan terlalu panjang untuk 1 halaman, pakai ukuran nyaman dibaca dan lanjut ke halaman berikutnya.
+  function chooseLayout(pv, ori) {
+    const { jsPDF } = window.jspdf;
+    const H = ori === 'landscape' ? 595.28 : 841.89;
+    const run = (fs, pad) => {
+      const t = new jsPDF({ orientation: ori, unit: 'pt', format: 'a4' });
+      return drawReport(t, pv, fs, pad, { broken: false });
+    };
+    const fits = (fs, pad) => { const r = run(fs, pad); return !r.broken && r.pages === 1 && r.endY + SIG_H <= H - 40; };
+
+    const sizes = [16, 15, 14, 13, 12, 11, 10.5, 10, 9.5, 9, 8.5, 8];
+    const pads = [16, 14, 12, 10, 8, 7, 6, 5, 4, 3];
+    const tryFit = (noWrap) => sizes.find((f) => {
+      const r = run(f, 3);
+      return !r.broken && (!noWrap || !r.wrapped) && r.pages === 1 && r.endY + SIG_H <= H - 40;
+    });
+    // laporan yang muat 1 halaman: pakai huruf TERBESAR yang muat (lokasi panjang boleh turun 2 baris)
+    const fs = tryFit(false);
+    if (fs) return { fs, pad: pads.find((p) => fits(fs, p)) || 3 };
+
+    // terlalu panjang untuk 1 halaman: huruf terbesar yang nyaman dibaca, tanpa lipatan bila mungkin
+    const multiSizes = [11, 10.5, 10, 9.5, 9, 8.5, 8];
+    const multi = multiSizes.find((f) => { const r = run(f, 4.5); return !r.broken && !r.wrapped; })
+      || multiSizes.find((f) => !run(f, 4.5).broken) || 8;
+    return { fs: multi, pad: 4.5 };
+  }
+
+  function exportPdf() {
+    const pv = buildPivot();
+    if (!pv.groups.length) return;
+    if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF gagal dimuat. Periksa koneksi internet.', 3500); return; }
+
+    const { jsPDF } = window.jspdf;
+    const ori = orientation;
+    const L = chooseLayout(pv, ori);
+    const doc = new jsPDF({ orientation: ori, unit: 'pt', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
+    const M = 28;
+    const r = drawReport(doc, pv, L.fs, L.pad);
 
     // tanda tangan
-    let y = doc.lastAutoTable.finalY + 36;
-    if (y > H - 120) { doc.addPage(); y = 70; }
+    let y = r.endY + 34;
+    if (y + SIG_H - 34 > H - 40) { doc.addPage(); y = M + 40; }
     const made = $('madeBy').value.trim(), known = $('knownBy').value.trim();
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(20);
-    const lx = M + 100, rx = W - M - 190, lw = 150;
+    const sfs = Math.min(13, Math.max(10, L.fs));
+    const lw = (W - 2 * M) * (ori === 'landscape' ? 0.22 : 0.3);
+    const lx = M + (W - 2 * M) * (ori === 'landscape' ? 0.12 : 0.05);
+    const rx = W - M - lw - (W - 2 * M) * (ori === 'landscape' ? 0.12 : 0.05);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(sfs); doc.setTextColor(20);
     doc.text('Dibuat oleh', lx + lw / 2, y, { align: 'center' });
     doc.text('Diketahui oleh', rx + lw / 2, y, { align: 'center' });
-    const ly = y + 62;
-    doc.setDrawColor(30); doc.setLineWidth(0.8);
+    const ly = y + 66;
+    doc.setDrawColor(30); doc.setLineWidth(0.9);
     doc.line(lx, ly, lx + lw, ly); doc.line(rx, ly, rx + lw, ly);
     doc.setFont('helvetica', 'bold');
-    if (made) doc.text(made, lx + lw / 2, ly + 14, { align: 'center' });
-    if (known) doc.text(known, rx + lw / 2, ly + 14, { align: 'center' });
+    if (made) doc.text(made, lx + lw / 2, ly + sfs + 4, { align: 'center' });
+    if (known) doc.text(known, rx + lw / 2, ly + sfs + 4, { align: 'center' });
 
     const pages = doc.internal.getNumberOfPages();
     for (let p = 1; p <= pages; p++) {
-      doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120);
-      doc.text(`Halaman ${p} / ${pages}`, W / 2, H - 20, { align: 'center' });
-      doc.text('Dicetak ' + fmtDate(new Date()), W - M, H - 20, { align: 'right' });
+      doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(120);
+      doc.text(`Halaman ${p} / ${pages}`, W / 2, H - 18, { align: 'center' });
+      doc.text('Dicetak ' + fmtDate(new Date()), W - M, H - 18, { align: 'right' });
     }
 
     const names = pv.groups.map((g) => g.name);
-    const fname = 'Report-Putaway-' + (names.length <= 3 ? names.join('_') : names.length + '-container') + '.pdf';
+    const fname = 'Report-Putaway-' + (names.length <= 3 ? names.join('_') : names.length + '-container') + '-' + ori + '.pdf';
     doc.save(fname.replace(/[^\w.\-]+/g, '_'));
-    toast('PDF diunduh');
+    toast(`PDF ${ori === 'landscape' ? 'landscape' : 'portrait'} diunduh`);
   }
   $('pdfBtn').addEventListener('click', exportPdf);
 

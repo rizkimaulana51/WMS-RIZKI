@@ -23,11 +23,11 @@ body{margin:0;min-height:100vh}
 .pw-error{margin:0;padding:12px 16px;border-radius:14px;font-size:13.5px;color:#ffc2cb;background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.45)}
 
 /* kontrol */
-.pw-controls{display:grid;grid-template-columns:minmax(240px,1.5fr) minmax(140px,1fr) minmax(140px,1fr) auto;gap:14px 16px;align-items:end;position:relative;z-index:5}
+.pw-controls{display:grid;grid-template-columns:minmax(240px,1.5fr) minmax(140px,1fr) minmax(140px,1fr);gap:14px 16px;align-items:end;position:relative;z-index:5}
 .pw-field{display:grid;gap:6px;min-width:0}
 .pw-label{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g-muted)}
 .pw-field input[type=text]{width:100%;min-width:0;padding:11px 14px;font:inherit;font-size:14px}
-.pw-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.pw-actions{grid-column:2 / -1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
 .pw-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--g-ink);cursor:pointer;white-space:nowrap}
 .pw-check[hidden]{display:none}
 
@@ -82,3 +82,14 @@ body{margin:0;min-height:100vh}
 
 @media (max-width:980px){.pw-controls{grid-template-columns:1fr 1fr}.pw-field--wide,.pw-actions{grid-column:1/-1}.pw-actions{justify-content:space-between}}
 @media (max-width:560px){.pw{padding:14px 12px 40px}.pw-controls{grid-template-columns:1fr}.pw-report{padding:20px 14px}.rep-title{font-size:19px}}
+
+/* pilihan orientasi PDF */
+.seg{justify-self:start;display:inline-flex;padding:4px;gap:4px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);box-shadow:var(--g-edge)}
+.seg button{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;border:1px solid transparent;cursor:pointer;
+  font:700 13px var(--g-font);color:var(--g-muted);background:none}
+.seg button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.seg button[aria-pressed="true"]{color:#fff;background:var(--g-grad);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(124,108,255,.4)}
+.pg{display:inline-block;border:2px solid currentColor;border-radius:3px;flex:none}
+.pg-l{width:20px;height:14px}
+.pg-p{width:14px;height:20px}
+@media (max-width:980px){.pw-orient{grid-column:1/-1}.pw-actions{grid-column:1/-1}}
