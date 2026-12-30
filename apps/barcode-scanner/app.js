@@ -232,7 +232,7 @@
     return map;
   }
 
-  function handleDbFile(file) {
+  function handleDbFile(file, opts = {}) {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
@@ -280,13 +280,15 @@
           fileName: file.name,
           rowCount: newDb.size,
           loadedAt: new Date().toISOString(),
+          sharedId: opts.sharedId || null,      // terisi bila berasal dari database bersama di Dashboard
         };
         persistDb();
         renderDbStatus();
         showToast(`Database dimuat: ${newDb.size.toLocaleString('id-ID')} baris`);
       } catch (err) {
         console.error(err);
-        alert('Gagal membaca file database: ' + err.message);
+        if (opts.silent) showToast('Database bersama tidak cocok untuk fitur ini: ' + err.message, 4200);
+        else alert('Gagal membaca file database: ' + err.message);
       }
     };
     reader.readAsArrayBuffer(file);
@@ -323,14 +325,27 @@
     if (f) handleDbFile(f);
   });
 
-  dbClearBtn.addEventListener('click', () => {
-    if (!confirm('Hapus database yang sedang dimuat?')) return;
+  function wipeDb() {
     state.db = new Map();
     state.dbMeta = null;
     localStorage.removeItem(STORAGE_KEYS.db);
     localStorage.removeItem(STORAGE_KEYS.dbMeta);
     renderDbStatus();
+  }
+
+  dbClearBtn.addEventListener('click', () => {
+    if (!confirm('Hapus database yang sedang dimuat?')) return;
+    wipeDb();
     showToast('Database dihapus');
+  });
+
+  // Database bersama: diunggah sekali di Dashboard, otomatis dimuat di sini.
+  WMSDB.useInModule({
+    load: (file, rec) => {
+      if (state.db.size > 0 && state.dbMeta && state.dbMeta.sharedId === rec.id) return;   // sudah termuat
+      handleDbFile(file, { sharedId: rec.id, silent: true });
+    },
+    clear: () => { if (state.dbMeta && state.dbMeta.sharedId) { wipeDb(); showToast('Database bersama dihapus'); } },
   });
 
   /* ============================================================
