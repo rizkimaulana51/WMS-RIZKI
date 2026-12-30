@@ -211,6 +211,7 @@ body.no-fx .brand-logo,body.no-fx .nav-item.active .ico{animation:none}
 .chip-select{flex:none;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);
   background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);box-shadow:var(--edge)}
 
+.dbcard{grid-column:1 / -1;display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.5fr);gap:16px 26px;align-items:center;padding:22px 26px;position:relative;z-index:2}
 .welcome{grid-column:span 8;display:flex;flex-direction:column}
 .stat-col{grid-column:span 4;display:grid;gap:14px}
 .donut-card{grid-column:span 5}
@@ -323,3 +324,38 @@ body.no-fx .brand-logo,body.no-fx .nav-item.active .ico{animation:none}
 .fx-dot::after{content:"";position:absolute;top:2px;left:15px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.2s}
 .fx-toggle[aria-pressed="false"] .fx-dot{background:rgba(255,255,255,.18)}
 .fx-toggle[aria-pressed="false"] .fx-dot::after{left:2px}
+
+/* ---------- kartu database bersama ---------- */
+.db-head{display:flex;align-items:center;gap:16px}
+.db-info h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.db-info p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.db-drop{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;padding:20px 16px;border-radius:22px;
+  border:2px dashed rgba(169,155,255,.45);background:rgba(255,255,255,.03);transition:.18s}
+.db-drop:hover,.db-drop.over{background:rgba(139,123,255,.16);border-color:#a99bff}
+.db-drop svg{width:28px;height:28px;stroke:#a99bff;stroke-width:1.7}
+.db-drop strong{font-size:15px;font-weight:800}
+.db-drop span{font-size:12.5px;color:var(--muted)}
+.db-drop.busy{opacity:.6;pointer-events:none}
+.db-ready{display:grid;gap:12px}
+.db-ready[hidden],.db-drop[hidden]{display:none}
+.db-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.db-file strong{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.db-file small{width:100%;color:var(--muted);font-size:12.5px}
+.db-badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(52,211,153,.18);color:#6ee7b7}
+.db-mods{display:flex;flex-wrap:wrap;gap:8px}
+.db-mod{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:none;
+  background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)}
+.db-mod:hover{background:rgba(52,211,153,.26)}
+.db-mod.warn{background:rgba(255,164,92,.12);border-color:rgba(255,164,92,.45);color:#ffd9b0;cursor:help}
+.db-actions{display:flex;gap:8px}
+.db-btn{font:700 12.5px var(--font);padding:8px 16px;border-radius:12px;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.db-btn:hover{background:rgba(255,255,255,.16)}
+.db-btn--danger{color:#fda4af;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1)}
+.db-btn--danger:hover{background:rgba(251,113,133,.22)}
+.db-msg{grid-column:1 / -1;margin:0;padding:10px 14px;border-radius:14px;font-size:13px;background:rgba(139,123,255,.16);border:1px solid rgba(169,155,255,.4)}
+.db-msg.err{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:#ffc2cb}
+.db-msg.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);color:#c7f9e3}
+.db-msg[hidden]{display:none}
+.db-note{grid-column:1 / -1;margin:0;font-size:12px;line-height:1.55;color:var(--faint);border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.db-note b{color:var(--muted)}
+@media (max-width:900px){.dbcard{grid-template-columns:1fr;padding:18px}}
