@@ -80,6 +80,112 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search.focus(); search.select(); }
   });
 
+  /* =========================================================
+     DATABASE STOCK QUANT BERSAMA — unggah sekali, dipakai semua fitur
+     ========================================================= */
+  const dbEls = {
+    drop: $('dbDrop'), file: $('dbFile'), ready: $('dbReady'), name: $('dbName'), meta: $('dbMeta'),
+    mods: $('dbMods'), msg: $('dbMsg'), sub: $('dbSub'),
+  };
+  const DB_SUB = dbEls.sub ? dbEls.sub.textContent : '';
+
+  function dbMessage(text, kind) {
+    dbEls.msg.hidden = !text;
+    dbEls.msg.textContent = text || '';
+    dbEls.msg.className = 'db-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Library Excel gagal dimuat. Periksa koneksi internet lalu coba lagi.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  // Baca ringkasan file (jumlah baris & judul kolom) tanpa mengubah seluruh isi sheet menjadi objek.
+  async function readDbInfo(file) {
+    await loadXlsx();
+    const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    if (!ws || !ws['!ref']) throw new Error('Sheet pertama kosong.');
+    const rg = XLSX.utils.decode_range(ws['!ref']);
+    const head = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', range: XLSX.utils.encode_range({ s: { r: rg.s.r, c: rg.s.c }, e: { r: rg.s.r, c: rg.e.c } }) })[0] || [];
+    const headers = head.map((h) => String(h).trim());
+    const rows = rg.e.r - rg.s.r;
+    if (rows < 1) throw new Error('File terbaca tetapi tidak ada baris data.');
+    return { rows, cols: headers.length, headers };
+  }
+
+  // Cek kolom yang dibutuhkan tiap fitur supaya ketahuan lebih awal bila file bukan stock quant.
+  function dbCompat(headers) {
+    const H = (headers || []).map((h) => h.toLowerCase());
+    const has = (...names) => names.every((n) => H.some((h) => h === n || h.endsWith('/' + n)));
+    return [
+      { label: 'Report Daily', route: 'report', ok: has('warehouse', 'location'), need: 'kolom Warehouse dan Location' },
+      { label: 'Warehouse Occupancy', route: 'occupancy', ok: has('location'), need: 'kolom Location' },
+      { label: 'Barcode Scanning', route: 'barcode', ok: /lot|serial|barcode/.test(H[0] || ''), need: 'kolom pertama berisi Lot/Serial atau barcode' },
+    ];
+  }
+
+  async function renderDbCard() {
+    if (!dbEls.drop) return;
+    const rec = await WMSDB.get();
+    dbEls.drop.hidden = !!rec;
+    dbEls.ready.hidden = !rec;
+    dbEls.sub.textContent = DB_SUB;
+    if (rec) {
+      dbEls.name.textContent = rec.name;
+      dbEls.meta.textContent = [rec.rows ? fmt(rec.rows) + ' baris' : '', rec.cols ? fmt(rec.cols) + ' kolom' : '', WMSDB.fmtSize(rec.size),
+        'diunggah ' + WMSDB.fmtWhen(rec.uploadedAt)].filter(Boolean).join(' · ');
+      dbEls.mods.innerHTML = dbCompat(rec.headers).map((m) => m.ok
+        ? `<a class="db-mod" href="#${m.route}">✓ ${esc(m.label)}</a>`
+        : `<span class="db-mod warn" title="Butuh ${esc(m.need)}">⚠ ${esc(m.label)}</span>`).join('');
+      $('st-db').textContent = fmt(rec.rows);
+      $('st-db-sub').textContent = 'Database bersama aktif';
+    }
+  }
+
+  async function handleDbUpload(file) {
+    if (!file) return;
+    dbMessage('');
+    if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) { dbMessage('Format file harus Excel (.xlsx, .xlsm, .xls) atau .csv.', 'err'); return; }
+    dbEls.drop.classList.add('busy');
+    dbMessage('Membaca dan menyimpan file…');
+    try {
+      const info = await readDbInfo(file);
+      await WMSDB.save(file, info);
+      await renderDbCard();
+      const bad = dbCompat(info.headers).filter((m) => !m.ok);
+      dbMessage(bad.length
+        ? `Database tersimpan (${fmt(info.rows)} baris). Perhatian: ${bad.map((m) => m.label).join(', ')} butuh kolom yang tidak ditemukan di file ini.`
+        : `Database tersimpan (${fmt(info.rows)} baris). Buka fitur mana pun, datanya langsung terisi.`, bad.length ? '' : 'ok');
+    } catch (e) {
+      console.error(e);
+      dbMessage(e && e.message ? e.message : 'File tidak bisa diproses. Pastikan file Excel tidak rusak dan tidak diberi password.', 'err');
+    } finally {
+      dbEls.drop.classList.remove('busy');
+    }
+  }
+
+  if (dbEls.drop) {
+    dbEls.file.addEventListener('change', (e) => { handleDbUpload(e.target.files[0]); e.target.value = ''; });
+    ['dragenter', 'dragover'].forEach((ev) => dbEls.drop.addEventListener(ev, (e) => { e.preventDefault(); dbEls.drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => dbEls.drop.addEventListener(ev, (e) => { e.preventDefault(); dbEls.drop.classList.remove('over'); }));
+    dbEls.drop.addEventListener('drop', (e) => handleDbUpload(e.dataTransfer.files[0]));
+    $('dbReplace').addEventListener('click', () => dbEls.file.click());
+    $('dbRemove').addEventListener('click', async () => {
+      if (!confirm('Hapus database bersama? Fitur-fitur akan kembali meminta upload manual.')) return;
+      await WMSDB.clear();
+      dbMessage('Database bersama dihapus.');
+      renderDbCard();
+      renderDashboard();
+    });
+  }
+
   /* ---------- Gelembung kaca di latar ---------- */
   (function makeBubbles() {
     const box = $('bubbles');
@@ -160,6 +266,7 @@
     drawArea(T);
     drawDonut(ok, dup, miss);
     drawBars(T);
+    renderDbCard();
   }
 
   /* ---------- grafik area: roll per hari, 14 hari ---------- */
