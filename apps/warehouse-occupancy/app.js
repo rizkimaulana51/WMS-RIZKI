@@ -444,3 +444,13 @@ document.addEventListener('change', e => {
   else if (t.classList.contains('rchk')) { t.checked ? S.rOff.delete(t.dataset.id) : S.rOff.add(t.dataset.id); updateRelokasi(); }
   else if (t.id === 'rAll') { relView().rows.forEach(c => (t.checked ? S.rOff.delete(c.id) : S.rOff.add(c.id))); updateRelokasi(); }
 });
+
+
+// ================= DATABASE BERSAMA (diunggah sekali di Dashboard) =================
+WMSDB.useInModule({
+  load: (file) => loadFile(file),
+  clear: () => {
+    $('#start').hidden = false; $('#app').hidden = true;
+    $('#fileName').hidden = true; $('#pickLabel').textContent = 'Pilih file Excel';
+  },
+});
