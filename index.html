@@ -104,6 +104,40 @@
       <section class="view" id="view-home">
         <div class="dash">
 
+          <!-- Database stock quant bersama: diunggah sekali, dipakai semua fitur -->
+          <article class="dbcard glass" id="dbCard">
+            <div class="db-head">
+              <span class="tile t-orange"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
+              <div class="db-info">
+                <h2>Database Stock Quant</h2>
+                <p id="dbSub">Unggah sekali di sini. Report Daily, Warehouse Occupancy, dan Barcode Scanning otomatis memakainya, tidak perlu upload ulang di tiap menu.</p>
+              </div>
+            </div>
+
+            <label class="db-drop" id="dbDrop">
+              <input type="file" id="dbFile" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <strong>Letakkan file stock quant di sini</strong>
+              <span>atau klik untuk memilih file Excel</span>
+            </label>
+
+            <div class="db-ready" id="dbReady" hidden>
+              <div class="db-file">
+                <span class="db-badge">Aktif</span>
+                <strong id="dbName">—</strong>
+                <small id="dbMeta">—</small>
+              </div>
+              <div class="db-mods" id="dbMods"></div>
+              <div class="db-actions">
+                <button type="button" class="db-btn" id="dbReplace">Ganti file</button>
+                <button type="button" class="db-btn db-btn--danger" id="dbRemove">Hapus</button>
+              </div>
+            </div>
+
+            <p class="db-msg" id="dbMsg" hidden></p>
+            <p class="db-note">Report Putaway memakai file <b>stock picking</b> yang berbeda, dan Tracking Location memakai PDF, jadi keduanya tetap diunggah di menunya masing-masing. Data disimpan di browser ini saja.</p>
+          </article>
+
           <!-- Sambutan + grafik -->
           <article class="panel welcome glass">
             <div class="panel-head">
@@ -202,6 +236,7 @@
 </div>
 
 <div class="scrim" id="scrim"></div>
+<script src="/apps/_shared/shared-db.js"></script>
 <script src="/js/shell.js"></script>
 </body>
 </html>
