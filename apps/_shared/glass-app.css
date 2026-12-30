@@ -420,3 +420,21 @@ h1,h2,h3,strong,b{color:inherit;}
 .app-occupancy .m-stats div{background:rgba(255,255,255,.06);border-color:var(--line);}
 .app-occupancy .toast{background:rgba(27,23,64,.97) !important;color:#fff;border-radius:16px !important;box-shadow:0 14px 40px rgba(0,0,0,.55) !important;}
 .app-occupancy textarea,.app-occupancy select,.app-occupancy .toolbar input,.app-occupancy .row input{background:rgba(0,0,0,.3) !important;border:1px solid rgba(255,255,255,.14) !important;color:var(--g-ink) !important;border-radius:14px !important;}
+
+/* =========================================================
+   PITA DATABASE BERSAMA (dibuat oleh shared-db.js)
+   ========================================================= */
+.wmsdb-banner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.5;
+  background:rgba(0,0,0,.25);border:1px solid var(--g-border);color:var(--g-muted);box-shadow:var(--g-edge);
+}
+.wmsdb-banner.is-on{background:linear-gradient(90deg,rgba(52,211,153,.14),rgba(0,0,0,.2));border-color:rgba(52,211,153,.4);color:var(--g-ink)}
+.wmsdb-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#74729a}
+.wmsdb-banner.is-on .wmsdb-dot{background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.8)}
+.wmsdb-txt{flex:1;min-width:200px}
+.wmsdb-txt b{color:#fff}
+.wmsdb-txt small{color:var(--g-muted);font-size:12px}
+.wmsdb-banner button{font:700 12px var(--g-font);padding:6px 14px;border-radius:999px;cursor:pointer;color:var(--g-ink);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.wmsdb-banner button:hover{background:rgba(255,255,255,.16)}
+.app-barcode .wmsdb-banner{margin:14px 22px 0}
