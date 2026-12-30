@@ -472,6 +472,7 @@
   <footer>STOCK REPORT GENERATOR — DATA DIPROSES LOKAL DI BROWSER, TIDAK DIUNGGAH KE SERVER</footer>
 </div>
 
+<script src="/apps/_shared/shared-db.js"></script>
 <script>
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
@@ -833,6 +834,12 @@ function resetApp(){
     <div class="t2">Upload file stock quant di panel kiri untuk menghasilkan laporan flooring.</div>
   </div>`;
 }
+
+/* Database stock quant bersama (diunggah sekali di Dashboard) */
+WMSDB.useInModule({
+  load: (file) => handleFile(file),
+  clear: () => resetApp(),
+});
 </script>
 </body>
 </html>
